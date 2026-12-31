@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027-yil muborak!</title>
+  <style>
+    :root {
+      --bg1: #162238;
+      --bg2: #5b1826;
+      --card: #fffaf5;
+      --text: #24191b;
+      --accent: #a61c3c;
+      --gold: #d8a24a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, var(--bg1), var(--bg2));
+      color: var(--text);
+      overflow: hidden;
+    }
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .topbar {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .topbar-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.95);
+      color: var(--text);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f3c86b, #d8a24a);
+      color: #2c1810;
+    }
+    .btn-main {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 16px;
+      padding: 13px 18px;
+    }
+    .hud-bottom {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .hud-bottom > * { pointer-events: auto; }
+    .joystick {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      border: 2px solid rgba(255,255,255,0.75);
+      position: relative;
+      touch-action: none;
+    }
+    .knob {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+    }
+    .read-btn {
+      position: fixed;
+      bottom: 128px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #f3c86b, #d8a24a);
+      color: #24191b;
+      padding: 12px 22px;
+      font-size: 15px;
+      z-index: 21;
+      display: none;
+    }
+    .read-btn.show { display: block; }
+
+    /* Overlay screens */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 22, 36, 0.72);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 40;
+    }
+    .overlay.hidden { display: none; }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.4);
+      border: 2px solid rgba(216,162,74,0.55);
+      text-align: center;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .langs {
+      display: flex;
+      background: #efe5dc;
+      border-radius: 999px;
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+    .lang-btn {
+      flex: 1;
+      background: transparent;
+      color: var(--text);
+      padding: 8px 6px;
+      box-shadow: none;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    h1, h2 {
+      margin: 0 0 8px;
+      color: var(--accent);
+    }
+    p { margin: 0 0 14px; line-height: 1.5; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #d8c8be;
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+    .slogan {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fff4da;
+      border: 1px solid var(--gold);
+      color: #8c5a00;
+      font-weight: 700;
+      font-style: italic;
+    }
+    .wish-item {
+      text-align: left;
+      background: #fff1ec;
+      border: 1px solid #f0c9bd;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .wish-item h3 {
+      margin: 0 0 4px;
+      color: var(--accent);
+      font-size: 16px;
+    }
+    .confetti {
+      position: fixed;
+      top: -12px;
+      width: 10px;
+      height: 10px;
+      z-index: 60;
+      pointer-events: none;
+      animation: fall 3.2s linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(540deg); opacity: 0.2; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div class="topbar">
+    <div class="topbar-group">
+      <button class="btn-ghost" id="simpleBtn" type="button">Oddiy ko‘rinish</button>
+      <button class="btn-ghost" id="musicBtn" type="button">Musiqa: yoqish</button>
+    </div>
+    <div class="topbar-group">
+      <button class="btn-gold" id="girlsBtn" type="button">🎉 Fotima &amp; Zuhra</button>
+    </div>
+  </div>
+
+  <button class="read-btn" id="readBtn" type="button">Tilakni o‘qish</button>
+
+  <div class="hud-bottom">
+    <button class="btn-ghost" id="tourBtn" type="button">Sayohat</button>
+    <div class="joystick" id="joystick"><div class="knob" id="knob"></div></div>
+  </div>
+
+  <!-- Welcome Overlay -->
+  <div class="overlay" id="welcomeOverlay">
+    <div class="card">
+      <div class="langs">
+        <button class="lang-btn active" data-lang="uz" type="button">O‘zbek</button>
+        <button class="lang-btn" data-lang="ru" type="button">Русский</button>
+        <button class="lang-btn" data-lang="en" type="button">English</button>
+      </div>
+      <h1 id="wTitle">2027-yil muborak!</h1>
+      <p id="wSub">Ismingizni yozing va 2027-yil uchun sizga atalgan tilaklarimni ko‘ring.</p>
+      <input id="nameInput" type="text" placeholder="Ismingiz" />
+      <button class="btn-main" id="enterBtn" type="button">Tilaklarimni ko‘rish</button>
+      <button class="btn-gold" id="welcomeGirlsBtn" type="button" style="width:100%;margin-top:10px;">🎉 Fotima &amp; Zuhra — Tug‘ilgan kun!</button>
+    </div>
+  </div>
+
+  <!-- Wish Modal -->
+  <div class="overlay hidden" id="wishModal">
+    <div class="card">
+      <h2 id="mTitle"></h2>
+      <p id="mName" style="font-weight:700;color:#8c5a00;"></p>
+      <p id="mText"></p>
+      <div class="slogan" id="mSlogan" style="display:none;"></div>
+      <button class="btn-main" id="closeWishBtn" type="button" style="margin-top:14px;">Yopish</button>
+    </div>
+  </div>
+
+  <!-- Simple 2D View -->
+  <div class="overlay hidden" id="simpleOverlay">
+    <div class="card">
+      <h2 id="sTitle">2027-yil muborak!</h2>
+      <div id="simpleList"></div>
+      <button class="btn-gold" id="copyLinkBtn" type="button" style="width:100%;margin:8px 0;">Havolani nusxalash</button>
+      <button class="btn-main" id="back3dBtn" type="button">3D sayohatga qaytish</button>
+    </div>
+  </div>
+
+  <!-- Fotima & Zuhra Birthday Modal -->
+  <div class="overlay hidden" id="birthdayModal">
+    <div class="card">
+      <h2>🎉 Tug‘ilgan kuningiz muborak, Fotima &amp; Zuhra!</h2>
+      <p id="bText">Aziz jiyanlarim Fotima va Zuhra! Tug‘ilgan kuningiz muborak bo‘lsin! Sizlarga mustahkam sog‘lik, quvonch va o‘qishlaringizda ulkan muvaffaqiyatlar tilayman!</p>
+      <button class="btn-main" id="closeBirthdayBtn" type="button">Yopish</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>
+    const DATA = {
+      uz: {
+        wTitle: "2027-yil muborak!",
+        wSub: "Ismingizni yozing va 2027-yil uchun sizga atalgan tilaklarimni ko‘ring.",
+        placeholder: "Ismingiz",
+        enter: "Tilaklarimni ko‘rish",
+        simple: "Oddiy ko‘rinish",
+        tour: "Sayohat",
+        stopTour: "To‘xtatish",
+        read: "Tilakni o‘qish",
+        copy: "Havolani nusxalash",
+        copied: "Nusxalandi!",
+        musicOn: "Musiqa: yoqish",
+        musicOff: "Musiqa: o‘chirish",
+        bText: "Aziz jiyanlarim Fotima va Zuhra! Tug‘ilgan kuningiz muborak bo‘lsin! Sizlarga mustahkam sog‘lik, quvonch va o‘qishlaringizda ulkan muvaffaqiyatlar tilayman!",
+        wishes: [
+          { title: "Oila", personalized: true, text: "Xonadoningizdan fayz, kulgi va mehr hech qachon arimasin." },
+          { title: "Sog‘lik", personalized: true, text: "2027-yil tanangizga sog‘lik, qalbingizga xotirjamlik olib kelsin." },
+          { title: "Mehr", personalized: true, text: "Qancha mehr bersangiz, sizga undan ham ko‘proq bo‘lib qaytsin." },
+          { title: "Baraka & Muvaffaqiyat", personalized: false, text: "2027-yil barcha rejalaringiz amalga oshadigan, omad va zafarlar yili bo‘lsin.", slogan: "Bizni buyuk ishlar kutmoqda, ey buyuk inson! Sayyoralar kaftingdadur, keng dunyo zaftingdadur!" },
+          { title: "Fotima & Zuhra", personalized: false, text: "Aziz jiyanlarim Fotima va Zuhra! Tug‘ilgan kuningiz muborak bo‘lsin! O‘qishlaringizda ulkan muvaffaqiyatlar tilayman!" }
+        ]
+      },
+      ru: {
+        wTitle: "С Новым 2027 годом!",
+        wSub: "Введите ваше имя и посмотрите пожелания на 2027 год.",
+        placeholder: "Ваше имя",
+        enter: "Посмотреть пожелания",
+        simple: "Обычный вид",
+        tour: "Прогулка",
+        stopTour: "Стоп",
+        read: "Читать пожелание",
+        copy: "Скопировать ссылку",
+        copied: "Скопировано!",
+        musicOn: "Музыка: вкл",
+        musicOff: "Музыка: выкл",
+        bText: "Дорогие племянницы Фотима и Зухра! С днём рождения! Желаю вам крепкого здоровья, радости и больших успехов в учёбе!",
+        wishes: [
+          { title: "Семья", personalized: true, text: "Пусть в вашем доме всегда живут уют, смех и тепло." },
+          { title: "Здоровье", personalized: true, text: "Пусть 2027 год принесёт вам крепкое здоровье и спокойствие." },
+          { title: "Доброта", personalized: true, text: "Пусть всё добро, которое вы дарите, возвращается вдвойне." },
+          { title: "Успех и достаток", personalized: false, text: "Пусть 2027 год станет годом побед, удачи и исполнения целей.", slogan: "Нас ждут великие дела, о великий человек! Планеты в твоих ладонях, и весь мир покоряется тебе!" },
+          { title: "Фотима и Зухра", personalized: false, text: "Дорогие племянницы Фотима и Зухра! С днём рождения! Больших успехов вам в учёбе!" }
+        ]
+      },
+      en: {
+        wTitle: "Happy New Year 2027!",
+        wSub: "Enter your name to see your New Year 2027 wishes.",
+        placeholder: "Your name",
+        enter: "View wishes",
+        simple: "Simple view",
+        tour: "Auto Tour",
+        stopTour: "Stop",
+        read: "Read wish",
+        copy: "Copy link",
+        copied: "Copied!",
+        musicOn: "Music: on",
+        musicOff: "Music: off",
+        bText: "Dear nieces Fotima and Zuhra! Happy Birthday! Wishing you good health, happiness, and great success in your studies!",
+        wishes: [
+          { title: "Family", personalized: true, text: "May your home always be filled with warmth, laughter, and love." },
+          { title: "Health", personalized: true, text: "May 2027 bring you strong health and peace of mind." },
+          { title: "Kindness", personalized: true, text: "May every kindness you share return to you multiplied." },
+          { title: "Prosperity", personalized: false, text: "May 2027 be a year of achievements, luck, and fulfilled dreams.", slogan: "Great deeds await us, O great soul! The planets rest in your palms, and the vast world is yours to conquer!" },
+          { title: "Fotima & Zuhra", personalized: false, text: "Dear nieces Fotima and Zuhra! Happy Birthday! Wishing you great success in your studies!" }
+        ]
+      }
+    };
+
+    const params = new URLSearchParams(location.search);
+    let currentLang = "uz";
+    let userName = (params.get("name") || "").trim() || "Do‘stim";
+    if (params.get("name")) document.getElementById("nameInput").value = params.get("name");
+
+    function formatPrefix(name) {
+      if (currentLang === "ru") return `Дорогой(ая) ${name}!`;
+      if (currentLang === "en") return `Dear ${name}!`;
+      return `Aziz ${name}!`;
+    }
+
+    // Three.js scene
+    const canvas = document.getElementById("scene");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf6efe6);
+    scene.fog = new THREE.Fog(0xf6efe6, 12, 34);
+
+    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(0, 2.2, 6);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+    const dirLight = new THREE.DirectionalLight(0xfff4dd, 0.85);
+    dirLight.position.set(5, 10, 6);
+    scene.add(dirLight);
+
+    // Floor & Red carpet
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 34), new THREE.MeshStandardMaterial({ color: 0xf0ebe3 }));
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+
+    const carpet = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 30), new THREE.MeshStandardMaterial({ color: 0x9b1b30 }));
+    carpet.rotation.x = -Math.PI / 2;
+    carpet.position.y = 0.01;
+    scene.add(carpet);
+
+    // Walls
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xfff8ee });
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 6, 34), wallMat);
+    leftWall.position.set(-5.2, 3, -6);
+    scene.add(leftWall);
+
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 6, 34), wallMat);
+    rightWall.position.set(5.2, 3, -6);
+    scene.add(rightWall);
+
+    // Arch
+    const archMat = new THREE.MeshStandardMaterial({ color: 0x1e5b3a });
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.28, 12, 40, Math.PI), archMat);
+    arch.position.set(0, 1.5, -14);
+    scene.add(arch);
+
+    // Tree at end
+    const treeMat = new THREE.MeshStandardMaterial({ color: 0x1f6b43 });
+    for (let i = 0; i < 3; i++) {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(1.9 - i * 0.45, 2.2, 16), treeMat);
+      cone.position.set(0, 1.6 + i * 1.2, -18.5);
+      scene.add(cone);
+    }
+    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), new THREE.MeshStandardMaterial({ color: 0xf4c44e, emissive: 0x9e7112 }));
+    star.position.set(0, 5.2, -18.5);
+    scene.add(star);
+
+    // Cute character
+    const player = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), new THREE.MeshStandardMaterial({ color: 0xc81e3a }));
+    body.position.y = 0.55;
+    player.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 16), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    head.position.y = 1.12;
+    player.add(head);
+    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.6, 16), new THREE.MeshStandardMaterial({ color: 0xc81e3a }));
+    hat.position.set(0, 1.62, 0);
+    player.add(hat);
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    pom.position.set(0, 1.92, 0);
+    player.add(pom);
+    player.position.set(0, 0, 2.5);
+    scene.add(player);
+
+    // Helper: wrap text on canvas
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(" ");
+      let line = "";
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          ctx.fillText(line.trim(), x, y);
+          line = words[n] + " ";
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line.trim(), x, y);
+      return y + lineHeight;
+    }
+
+    function createFrameTexture(item) {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#fffaf2";
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = "#d8a24a";
+      ctx.lineWidth = 20;
+      ctx.strokeRect(18, 18, 476, 476);
+
+      ctx.fillStyle = "#a61c3c";
+      ctx.textAlign = "center";
+      ctx.font = "bold 46px sans-serif";
+      ctx.fillText(item.title, 256, 110);
+
+      let y = 175;
+      if (item.personalized) {
+        ctx.fillStyle = "#8c5a00";
+        ctx.font = "bold 30px sans-serif";
+        ctx.fillText(formatPrefix(userName), 256, y);
+        y += 55;
+      }
+
+      ctx.fillStyle = "#24191b";
+      ctx.font = "28px sans-serif";
+      y = wrapText(ctx, item.text, 256, y, 400, 40);
+
+      if (item.slogan) {
+        ctx.fillStyle = "#b87a00";
+        ctx.font = "italic bold 25px sans-serif";
+        wrapText(ctx, item.slogan, 256, y + 32, 410, 34);
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const frameCoords = [
+      { x: -4.95, z: -1, ry: Math.PI / 2 },
+      { x: 4.95, z: -4, ry: -Math.PI / 2 },
+      { x: -4.95, z: -8, ry: Math.PI / 2 },
+      { x: 4.95, z: -11, ry: -Math.PI / 2 },
+      { x: -4.95, z: -14.5, ry: Math.PI / 2 }
+    ];
+    const frameMeshes = [];
+    frameCoords.forEach((p, idx) => {
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.2, 3.2),
+        new THREE.MeshBasicMaterial({ map: createFrameTexture(DATA[currentLang].wishes[idx]) })
+      );
+      m.position.set(p.x, 2.5, p.z);
+      m.rotation.y = p.ry;
+      scene.add(m);
+      frameMeshes.push(m);
+    });
+
+    function refreshTexts() {
+      const d = DATA[currentLang];
+      document.getElementById("wTitle").textContent = d.wTitle;
+      document.getElementById("wSub").textContent = d.wSub;
+      document.getElementById("nameInput").placeholder = d.placeholder;
+      document.getElementById("enterBtn").textContent = d.enter;
+      document.getElementById("simpleBtn").textContent = d.simple;
+      document.getElementById("tourBtn").textContent = touring ? d.stopTour : d.tour;
+      document.getElementById("readBtn").textContent = d.read;
+      document.getElementById("copyLinkBtn").textContent = d.copy;
+      document.getElementById("musicBtn").textContent = musicOn ? d.musicOff : d.musicOn;
+      document.getElementById("bText").textContent = d.bText;
+      document.getElementById("sTitle").textContent = d.wTitle;
+
+      frameMeshes.forEach((mesh, idx) => {
+        if (mesh.material.map) mesh.material.map.dispose();
+        mesh.material.map = createFrameTexture(d.wishes[idx]);
+        mesh.material.needsUpdate = true;
+      });
+
+      const list = document.getElementById("simpleList");
+      list.innerHTML = "";
+      d.wishes.forEach((w) => {
+        const div = document.createElement("div");
+        div.className = "wish-item";
+        div.innerHTML = `<h3>${w.title}</h3>${w.personalized ? `<div><b>${formatPrefix(userName)}</b></div>` : ""}<div>${w.text}</div>${w.slogan ? `<div class="slogan">${w.slogan}</div>` : ""}`;
+        list.appendChild(div);
+      });
+    }
+
+    // Joystick
+    const joy = document.getElementById("joystick");
+    const knob = document.getElementById("knob");
+    let moveVec = { x: 0, z: 0 };
+    let joyActive = false;
+
+    function updateJoy(clientX, clientY) {
+      const r = joy.getBoundingClientRect();
+      const dx = clientX - (r.left + r.width / 2);
+      const dy = clientY - (r.top + r.height / 2);
+      const max = 28;
+      const dist = Math.hypot(dx, dy);
+      const clamped = Math.min(dist, max);
+      const ang = Math.atan2(dy, dx);
+      knob.style.transform = `translate(calc(-50% + ${Math.cos(ang) * clamped}px), calc(-50% + ${Math.sin(ang) * clamped}px))`;
+      moveVec.x = (Math.cos(ang) * clamped) / max;
+      moveVec.z = (Math.sin(ang) * clamped) / max;
+    }
+    joy.addEventListener("pointerdown", (e) => { joyActive = true; touring = false; updateJoy(e.clientX, e.clientY); });
+    window.addEventListener("pointermove", (e) => { if (joyActive) updateJoy(e.clientX, e.clientY); });
+    window.addEventListener("pointerup", () => {
+      joyActive = false; moveVec = { x: 0, z: 0 };
+      knob.style.transform = "translate(-50%, -50%)";
+    });
+
+    // Controls
+    let touring = false;
+    let tourT = 0;
+    let nearIdx = -1;
+    let musicOn = false;
+    let audioCtx = null;
+    let musicTimer = null;
+
+    function toggleMusic() {
+      musicOn = !musicOn;
+      if (musicOn) {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523, 587, 659, 784, 659, 587, 523, 392];
+        let step = 0;
+        musicTimer = setInterval(() => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = notes[step % notes.length];
+          gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.45);
+          step++;
+        }, 500);
+      } else {
+        clearInterval(musicTimer);
+      }
+      refreshTexts();
+    }
+
+    function launchConfetti() {
+      const colors = ["#f3c86b", "#a61c3c", "#1e8e5a", "#ffffff", "#ff6b81"];
+      for (let i = 0; i < 45; i++) {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.background = colors[i % colors.length];
+        c.style.animationDelay = (Math.random() * 0.8) + "s";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4200);
+      }
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentLang = btn.dataset.lang;
+        refreshTexts();
+      });
+    });
+
+    document.getElementById("enterBtn").addEventListener("click", () => {
+      userName = document.getElementById("nameInput").value.trim() || "Do‘stim";
+      document.getElementById("welcomeOverlay").classList.add("hidden");
+      refreshTexts();
+    });
+
+    document.getElementById("tourBtn").addEventListener("click", () => {
+      touring = !touring;
+      refreshTexts();
+    });
+
+    document.getElementById("musicBtn").addEventListener("click", toggleMusic);
+    document.getElementById("simpleBtn").addEventListener("click", () => {
+      refreshTexts();
+      document.getElementById("simpleOverlay").classList.remove("hidden");
+    });
+    document.getElementById("back3dBtn").addEventListener("click", () => {
+      document.getElementById("simpleOverlay").classList.add("hidden");
+    });
+
+    document.getElementById("copyLinkBtn").addEventListener("click", () => {
+      const url = new URL(location.href);
+      url.searchParams.set("name", userName);
+      navigator.clipboard?.writeText(url.toString());
+      document.getElementById("copyLinkBtn").textContent = DATA[currentLang].copied;
+      setTimeout(refreshTexts, 1800);
+    });
+
+    document.getElementById("readBtn").addEventListener("click", () => {
+      if (nearIdx < 0) return;
+      const w = DATA[currentLang].wishes[nearIdx];
+      document.getElementById("mTitle").textContent = w.title;
+      document.getElementById("mName").textContent = w.personalized ? formatPrefix(userName) : "";
+      document.getElementById("mText").textContent = w.text;
+      const s = document.getElementById("mSlogan");
+      if (w.slogan) { s.textContent = w.slogan; s.style.display = "block"; } else { s.style.display = "none"; }
+      document.getElementById("wishModal").classList.remove("hidden");
+    });
+    document.getElementById("closeWishBtn").addEventListener("click", () => {
+      document.getElementById("wishModal").classList.add("hidden");
+    });
+
+    const openBday = () => { document.getElementById("birthdayModal").classList.remove("hidden"); launchConfetti(); };
+    document.getElementById("girlsBtn").addEventListener("click", openBday);
+    document.getElementById("welcomeGirlsBtn").addEventListener("click", openBday);
+    document.getElementById("closeBirthdayBtn").addEventListener("click", () => {
+      document.getElementById("birthdayModal").classList.add("hidden");
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    refreshTexts();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (touring) {
+        tourT += 0.004;
+        const z = 3.5 - ((Math.sin(tourT - Math.PI / 2) + 1) / 2) * 18;
+        player.position.z = z;
+        player.position.x = Math.sin(tourT * 2.2) * 1.4;
+      } else {
+        player.position.x = Math.max(-3.8, Math.min(3.8, player.position.x + moveVec.x * 0.1));
+        player.position.z = Math.max(-16, Math.min(4.5, player.position.z + moveVec.z * 0.1));
+      }
+
+      camera.position.x += (player.position.x * 0.5 - camera.position.x) * 0.08;
+      camera.position.z += (player.position.z + 4.8 - camera.position.z) * 0.08;
+      camera.lookAt(player.position.x, 1.5, player.position.z - 2.5);
+
+      nearIdx = -1;
+      let minDist = 4.2;
+      frameCoords.forEach((p, idx) => {
+        const d = Math.hypot(player.position.x - p.x, player.position.z - p.z);
+        if (d < minDist) { minDist = d; nearIdx = idx; }
+      });
+      document.getElementById("readBtn").classList.toggle("show", nearIdx >= 0);
+
+      star.rotation.y += 0.02;
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
